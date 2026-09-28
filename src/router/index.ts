@@ -7,5 +7,9 @@ export default createRouter({
   routes: [
     { path: '/', component: NeuralHome },
     { path: '/portfolio', component: Portfolio },
+    {
+      path: '/projects/flood-augmentation',
+      component: () => import('@/views/FloodAugmentation.vue'),
+    },
   ],
 })

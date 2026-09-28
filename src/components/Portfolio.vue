@@ -1,97 +1,70 @@
 <script setup lang="ts">
-import { ref, onMounted, onBeforeUnmount } from 'vue'
+import { onBeforeUnmount, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
+import { ArrowUpRight } from '@lucide/vue'
 
 const router = useRouter()
-
-const activeSection = ref('about')
-
+const active = ref('about')
 const sections = [
-  { id: 'about',     num: '01', label: '关于我' },
-  { id: 'skills',    num: '02', label: '技能栈' },
-  { id: 'projects',  num: '03', label: '项目经历' },
-  { id: 'education', num: '04', label: '教育背景' },
-]
-
-const skills = [
-  {
-    category: 'Backend',
-    color: '#d4622d',
-    items: ['Python', 'FastAPI', 'RabbitMQ', 'Redis', 'PostgreSQL', 'MySQL', 'MinIO'],
-  },
-  {
-    category: 'DevOps',
-    color: '#2563eb',
-    items: ['Docker', 'Docker Compose', 'Linux', 'Nginx'],
-  },
-  {
-    category: 'AI / LLM',
-    color: '#7c3aed',
-    items: ['MCP', 'RAG', 'Prompt Engineering', 'Context Engineering', 'LLM 应用'],
-  },
-  {
-    category: 'Hydrology & ML',
-    color: '#059669',
-    items: ['Torchhydro', 'LSTM', '时序预测', '洪水预报模型'],
-  },
+  { id: 'about', label: '关于我' },
+  { id: 'experience', label: '经历' },
+  { id: 'projects', label: '项目' },
+  { id: 'writing', label: '论文' },
+  { id: 'interests', label: '兴趣' },
 ]
 
 const projects = [
   {
-    name: '实时水文预报服务与智能查询平台',
-    period: '2026.01 – 2026.06',
-    filename: 'realtime_forecast.py',
-    desc: '面向资料稀缺流域的实时洪水预报平台，集数据同步、模型推理、结果存储与智能查询于一体。通过 MCP 工具接入飞书机器人调用链路，支持自然语言触发预报与历史结果查询，已接入 18 个流域三小时级预报调度。',
-    metrics: [
-      { value: '18', label: '流域覆盖' },
-      { value: '3h', label: '预报粒度' },
+    no: '01',
+    title: '实时水文预报服务与智能查询平台',
+    period: '2026.01 - 2026.06',
+    summary: '在知讯平台中接入实时预报与飞书查询，支持按站点、起报时间现场计算并返回图文结果，已用于实际业务。',
+    flow: ['MSWEP', 'FastAPI', 'LSTM', 'MinIO', 'MCP', 'OpenClaw'],
+    tags: ['FastAPI', 'LSTM', 'MSWEP', 'MinIO', 'MCP', 'OpenClaw'],
+    points: [
+      '将业务侧数据组织与 LSTM 模型计算分离，基于 FastAPI 构建独立推理服务，封装模型加载、输入校验、归一化及流量换算',
+      '打通 MSWEP 数据同步、MinIO 存储、处理入库及查询链路，支持按站点和时间范围查询降雨输入',
+      '将实时预报计算、已有结果查询封装为 MCP 工具，映射站点与起报时间等业务参数',
+      '基于 OpenClaw 接入自然语言请求、工具执行、文字摘要及流量曲线回传流程',
     ],
-    tags: ['FastAPI', 'MCP', 'Docker', 'PostgreSQL', 'MinIO', 'Torchhydro'],
   },
   {
-    name: '数据增强系统',
-    period: '2025.08 – 2026.04',
-    filename: 'data_augment.py',
-    desc: '面向水文时序模型训练的数据增强平台，支持用户编辑洪水场次时序数据并提交增强任务。基于 RabbitMQ 实现异步任务调度（解耦 FastAPI 与模型计算进程），Redis 管理任务全生命周期状态，PostgreSQL 幂等写入策略防止数据污染。',
-    metrics: [
-      { value: '5', label: '任务状态层' },
-      { value: '<1s', label: '状态响应' },
+    no: '02',
+    title: '企业内部知识库与商品检索问答系统',
+    period: '2026.06 - 2026.09',
+    summary: '面向企业内部产品管理场景，建设供内部工作人员使用的知识库与商品检索问答系统。',
+    flow: ['PDF / Office', 'OCR', 'pgvector', 'RRF', 'MCP', 'LangGraph'],
+    tags: ['Python', 'FastAPI', 'LangGraph', 'Pydantic', 'PostgreSQL', 'pgvector', 'MinIO', 'Docker'],
+    points: [
+      '接入文档解析及 OCR 工具，处理 PDF、Word、Excel、PPT 和扫描图片等商品资料，完成内容提取、格式统一与基础清洗',
+      '围绕商品名称、规格及描述性查询，对比单路向量与稠密 / 稀疏混合检索，结合商品过滤、RRF 融合及 BGE 重排调整候选筛选策略',
+      '通过 MCP 接入网络搜索，基于商品公开属性构造竞品检索条件，完成候选去重、来源保留和外部信息整理',
+      '按来源组织内部文档、外部资料与对话上下文，设计提示词、引用及信息缺失处理规则，支持问答与候选商品补充',
+      '在 50 条人工标注的独立测试问题上，Hit@10 由 76% 提升至 88%',
     ],
-    tags: ['FastAPI', 'RabbitMQ', 'Redis', 'PostgreSQL', 'Docker', 'Vue'],
   },
 ]
 
-const education = [
-  {
-    school: '大连理工大学',
-    degree: '计算机技术 · 硕士在读',
-    period: '2024.09 — 2027.07（预计）',
-    color: '#d4622d',
-  },
-  {
-    school: '西安工业大学',
-    degree: '软件工程 · 学士',
-    period: '2019.09 — 2023.07',
-    color: '#2563eb',
-  },
+const skills = [
+  { name: 'LLM 应用', items: ['RAG', 'Prompt', 'Context', 'Harness Engineering'] },
+  { name: 'Agent 工作流', items: ['ReAct', 'Plan-and-Execute', 'Memory', 'Tool Calling', 'Intent Routing'] },
+  { name: '后端与基础设施', items: ['FastAPI', 'PostgreSQL', 'Redis', 'RabbitMQ', 'MinIO', 'Docker'] },
+  { name: '模型与工程工具', items: ['LSTM', 'Transformer', 'Seq2Seq', 'Claude Code', 'Codex', 'OpenClaw'] },
 ]
 
 let observer: IntersectionObserver | null = null
-
 onMounted(() => {
-  observer = new IntersectionObserver(
-    (entries) => {
-      entries.forEach(e => { if (e.isIntersecting) activeSection.value = e.target.id })
-    },
-    { rootMargin: '-35% 0px -60% 0px', threshold: 0 },
-  )
-  sections.forEach(s => {
-    const el = document.getElementById(s.id)
-    if (el) observer!.observe(el)
-  })
+  observer = new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      if (entry.isIntersecting) active.value = entry.target.id
+    }
+  }, { rootMargin: '-18% 0px -65% 0px' })
+  for (const section of sections) {
+    const element = document.getElementById(section.id)
+    if (element) observer.observe(element)
+  }
 })
-
-onBeforeUnmount(() => { observer?.disconnect() })
+onBeforeUnmount(() => observer?.disconnect())
 
 function scrollTo(id: string) {
   document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
@@ -100,543 +73,222 @@ function scrollTo(id: string) {
 
 <template>
   <div class="portfolio">
-
+    <a class="skip-link" href="#about">跳转到正文</a>
     <div class="layout">
-
-      <!-- ══ SIDEBAR ══ -->
-      <aside class="sidebar">
-        <div class="sb-top">
-          <div class="avatar">赵</div>
-          <h1 class="name">赵宇博</h1>
-          <p class="role">后端开发 · AI 应用工程师</p>
-          <p class="school">@ 大连理工大学</p>
+      <header class="identity">
+        <div>
+          <button type="button" class="home-link" title="返回交互主页" @click="router.push('/')">ZY / HOME</button>
+          <h1>赵宇博</h1>
+          <h2>AI 应用开发工程师</h2>
+          <p class="tagline">专注企业知识库、Agent 工作流和水文智能预报的工程落地。</p>
+          <nav aria-label="页面导航">
+            <button v-for="section in sections" :key="section.id" type="button"
+              :class="{ active: active === section.id }" @click="scrollTo(section.id)">
+              <span class="nav-rule" aria-hidden="true" />
+              <span>{{ section.label }}</span>
+            </button>
+          </nav>
         </div>
-
-        <nav class="side-nav">
-          <button
-            v-for="s in sections"
-            :key="s.id"
-            class="nav-item"
-            :class="{ active: activeSection === s.id }"
-            @click="scrollTo(s.id)"
-          >
-            <span class="nav-num">{{ s.num }}.</span>
-            <span class="nav-label">{{ s.label }}</span>
-            <span class="nav-bar" />
-          </button>
-        </nav>
-
-        <div class="sb-bottom">
-          <a class="cl" href="mailto:2360828996@qq.com">
-            <span>✉</span> 2360828996@qq.com
-          </a>
-          <a class="cl" href="/赵宇博.pdf" download="赵宇博_简历.pdf">
-            <span>↓</span> 下载简历 PDF
-          </a>
-          <a class="cl home-link" href="#" @click.prevent="router.push('/')">
-            <span>⬡</span> 神经网络主页
-          </a>
+        <div class="identity-footer">
+          <div class="social-links">
+            <a href="https://github.com/zhaoyubobobo1988" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+            <a href="mailto:2360828996@qq.com">Email ↗</a>
+            <a href="/赵宇博.pdf" download="赵宇博_简历.pdf">简历 PDF ↓</a>
+          </div>
+          <p>大连 · 大连理工大学</p>
+          <p>18992361210 · 微信 zyb18992361210</p>
         </div>
-      </aside>
+      </header>
 
-      <!-- ══ MAIN CONTENT ══ -->
-      <main class="content">
-
-        <!-- 01 关于我 -->
-        <section id="about" class="sec">
-          <div class="sec-hd">
-            <span class="sec-num">01.</span>
-            <h2 class="sec-title">关于我</h2>
-            <div class="sec-rule" />
-          </div>
-          <p class="bio">
-            本科毕业于西安工业大学软件工程专业，目前在大连理工大学攻读计算机技术硕士学位。
-            专注 Python 后端服务开发与 AI 应用落地，在水文智能预报领域积累了完整的工程实践经验，
-            具备从接口设计、异步任务编排到容器化部署的全链路开发能力。
-          </p>
-          <p class="bio">
-            熟悉 LLM 应用开发基础，了解 RAG、MCP、Prompt Engineering、Context Engineering 等技术；
-            日常使用 Cursor、Claude Code 等 AI 编程工具辅助开发，持续探索 AI 与工程实践的结合边界。
-          </p>
-          <div class="stats">
-            <div class="stat">
-              <span class="stat-val">18</span>
-              <span class="stat-lbl">流域覆盖</span>
-            </div>
-            <div class="stat">
-              <span class="stat-val">2</span>
-              <span class="stat-lbl">在研项目</span>
-            </div>
-            <div class="stat">
-              <span class="stat-val">3h</span>
-              <span class="stat-lbl">预报粒度</span>
+      <main id="content">
+        <section id="about" class="content-section about" aria-labelledby="about-title">
+          <h2 id="about-title" class="section-label">关于我</h2>
+          <p>我目前在大连理工大学攻读计算机技术硕士，本科毕业于西安工业大学软件工程专业，求职方向是 AI 应用开发工程师。</p>
+          <p>我关注 LLM 应用、Agent 工作流、企业知识库和水文智能预报，习惯从数据处理、检索策略、工具调用到服务部署完整拆解问题，让模型能力真正进入业务流程。</p>
+          <p>近期使用过的技术：</p>
+          <div class="skill-list">
+            <div v-for="group in skills" :key="group.name">
+              <h3>{{ group.name }}</h3>
+              <ul><li v-for="item in group.items" :key="item">{{ item }}</li></ul>
             </div>
           </div>
         </section>
 
-        <!-- 02 技能栈 -->
-        <section id="skills" class="sec">
-          <div class="sec-hd">
-            <span class="sec-num">02.</span>
-            <h2 class="sec-title">技能栈</h2>
-            <div class="sec-rule" />
-          </div>
-          <div class="skill-groups">
-            <div v-for="g in skills" :key="g.category" class="sg">
-              <div class="sg-cat" :style="{ color: g.color }">{{ g.category }}</div>
-              <div class="sg-tags">
-                <span
-                  v-for="item in g.items"
-                  :key="item"
-                  class="stag"
-                  :style="{ '--c': g.color }"
-                >{{ item }}</span>
-              </div>
+        <section id="experience" class="content-section experience" aria-labelledby="experience-title">
+          <h2 id="experience-title" class="section-label">经历</h2>
+          <article class="list-row education-row">
+            <time>2026.06 — 2026.09</time>
+            <div>
+              <h3>AI 产品工程师 · 宜信科创有限公司</h3>
+              <p>面向企业内部产品管理场景，参与知识库与商品检索问答系统建设。</p>
+              <ul class="tags"><li>2026.06 — 2026.09</li><li>AI 产品工程</li><li>RAG</li></ul>
             </div>
-          </div>
+          </article>
+          <article class="list-row education-row">
+            <time>2024 — 预计 2027</time>
+            <div>
+              <h3>计算机技术硕士 · 大连理工大学</h3>
+              <p>硕士在读。持续开展后端服务、AI 应用与水文智能预报相关实践。</p>
+              <ul class="tags"><li>计算机技术</li><li>后端工程</li><li>AI 应用</li></ul>
+            </div>
+          </article>
+          <article class="list-row education-row">
+            <time>2019 — 2023</time>
+            <div>
+              <h3>软件工程学士 · 西安工业大学</h3>
+              <p>软件工程本科。</p>
+              <ul class="tags"><li>软件工程</li></ul>
+            </div>
+          </article>
+          <a class="text-link" href="/赵宇博.pdf" download="赵宇博_简历.pdf">下载完整简历 <span aria-hidden="true">↗</span></a>
         </section>
 
-        <!-- 03 项目经历 -->
-        <section id="projects" class="sec">
-          <div class="sec-hd">
-            <span class="sec-num">03.</span>
-            <h2 class="sec-title">项目经历</h2>
-            <div class="sec-rule" />
-          </div>
-          <div class="projects">
-            <div v-for="proj in projects" :key="proj.name" class="tcard">
-              <div class="tcard-hd">
-                <div class="dots">
-                  <i class="dot dr" /><i class="dot dy" /><i class="dot dg" />
-                </div>
-                <span class="tfn">{{ proj.filename }}</span>
-                <span class="tperiod">{{ proj.period }}</span>
-              </div>
-              <div class="tcard-bd">
-                <div class="ptitle">{{ proj.name }}</div>
-                <p class="pdesc">{{ proj.desc }}</p>
-                <div class="pmetrics">
-                  <div v-for="m in proj.metrics" :key="m.label" class="pm">
-                    <span class="pmv">{{ m.value }}</span>
-                    <span class="pml">{{ m.label }}</span>
-                  </div>
-                </div>
-                <div class="ptags">
-                  <span v-for="t in proj.tags" :key="t" class="ptag">{{ t }}</span>
-                </div>
+        <section id="projects" class="content-section projects" aria-labelledby="projects-title">
+          <h2 id="projects-title" class="section-label">项目</h2>
+          <article v-for="project in projects" :key="project.no" class="list-row project-row">
+            <div class="project-thumb" aria-hidden="true">
+              <span>PROJECT / {{ project.no }}</span>
+              <div class="thumb-flow">
+                <b v-for="node in project.flow.slice(0, 4)" :key="node">{{ node }}</b>
               </div>
             </div>
-          </div>
-        </section>
-
-        <!-- 04 教育背景 -->
-        <section id="education" class="sec">
-          <div class="sec-hd">
-            <span class="sec-num">04.</span>
-            <h2 class="sec-title">教育背景</h2>
-            <div class="sec-rule" />
-          </div>
-          <div class="edu-list">
-            <div v-for="e in education" :key="e.school" class="edu" :style="{ '--ec': e.color }">
-              <div class="edu-dot" />
-              <div class="edu-body">
-                <div class="edu-school">{{ e.school }}</div>
-                <div class="edu-degree">{{ e.degree }}</div>
-                <div class="edu-period">{{ e.period }}</div>
-              </div>
+            <div class="project-body">
+              <time>{{ project.period }}</time>
+              <h3>{{ project.title }}</h3>
+              <p>{{ project.summary }}</p>
+              <details>
+                <summary>项目职责</summary>
+                <ul class="points"><li v-for="point in project.points" :key="point">{{ point }}</li></ul>
+              </details>
+              <ul class="tags"><li v-for="tag in project.tags" :key="tag">{{ tag }}</li></ul>
             </div>
-          </div>
+          </article>
         </section>
 
+        <section id="writing" class="content-section writing" aria-labelledby="writing-title">
+          <h2 id="writing-title" class="section-label">论文</h2>
+          <article class="list-row writing-row">
+            <time>Under Review</time>
+            <div>
+              <h3>
+                <RouterLink class="paper-link" to="/projects/flood-augmentation" aria-describedby="paper-system">
+                  <span>Hydrological Process-Guided Data Augmentation for Flood Forecasting with Limited Observed Events</span>
+                  <ArrowUpRight :size="20" aria-hidden="true" />
+                </RouterLink>
+              </h3>
+              <p>围绕有限观测事件下的洪水预报数据增强，探索水文过程约束与模型训练之间的结合。</p>
+              <p id="paper-system" class="paper-system">配套系统：水文时序数据增强系统 · 系统设计与实现</p>
+            </div>
+          </article>
+        </section>
+
+        <section id="interests" class="content-section interests" aria-labelledby="interests-title">
+          <h2 id="interests-title" class="section-label">兴趣</h2>
+          <article class="list-row interest-row">
+            <img src="/cinema-time.png" alt="以时间和非线性空间为主题的电影场景">
+            <div>
+              <h3>电影 · 克里斯托弗·诺兰</h3>
+              <p>我喜欢他对时间、记忆与现实边界的探索，也欣赏复杂线索最终汇聚为完整叙事的方式。</p>
+            </div>
+          </article>
+          <article class="list-row interest-row history-row">
+            <div class="history-mark" aria-hidden="true">史</div>
+            <div>
+              <h3>历史 · 中国古代史</h3>
+              <p>尤其关注西汉、两晋南北朝和隋唐，留意政权结构、人物选择与社会秩序的变迁。</p>
+              <ul class="tags"><li>西汉</li><li>两晋南北朝</li><li>隋唐</li></ul>
+            </div>
+          </article>
+        </section>
+
+        <footer>
+          <p>联系我：<a href="mailto:2360828996@qq.com">2360828996@qq.com</a></p>
+          <p>页面结构参考 <a href="https://brittanychiang.com/" target="_blank" rel="noopener noreferrer">Brittany Chiang</a>。本站内容与代码为独立实现。</p>
+        </footer>
       </main>
     </div>
   </div>
 </template>
 
 <style scoped>
-/* ── Base ── */
-.portfolio {
-  width: 100vw;
-  height: 100vh;
-  overflow: hidden;
-  background: #f7f6f2;
+:global(*){box-sizing:border-box}
+:global(html){scroll-behavior:smooth}
+:global(body){margin:0;background:#f5f1ea;color:#2c2723;font-family:Inter,"PingFang SC","Microsoft YaHei",sans-serif;letter-spacing:0}
+.portfolio{--bg:#f5f1ea;--surface:#fffaf3;--text:#2c2723;--muted:#71665d;--accent:#d97757;--accent-dark:#b9573d;--line:#dfd4c7;height:100dvh;overflow-y:auto;overflow-x:clip;background:var(--bg);color:var(--text)}
+.paper-link{display:flex;align-items:flex-start;gap:12px;color:var(--text);text-decoration:none}
+.paper-link span{min-width:0;overflow-wrap:anywhere}
+.paper-link svg{flex-shrink:0;margin-top:2px;color:var(--accent-dark)}
+.paper-link:hover{color:var(--accent-dark)}
+.paper-link:focus-visible{outline:2px solid var(--accent-dark);outline-offset:5px}
+.writing-row .paper-system{margin-top:12px;font-size:12px;color:var(--accent-dark)}
+.project-photo{display:block;width:135px;height:90px;background:#fff;border-radius:4px;overflow:hidden}.project-photo img{width:100%;height:100%;object-fit:contain}
+.case-link{display:inline-flex;align-items:center;gap:7px;margin-top:18px;font-size:12px;color:var(--accent-dark)}.case-link:hover{text-decoration:underline}
+button,a{font:inherit}
+.skip-link{position:absolute;z-index:20;top:-60px;left:20px;background:var(--accent);color:#fffaf3;padding:10px}
+.skip-link:focus{top:20px}
+.layout{max-width:1320px;min-height:100vh;margin:0 auto;padding:0 clamp(30px,5vw,80px);display:grid;grid-template-columns:minmax(310px,.85fr) minmax(0,1.15fr);gap:clamp(65px,8vw,135px)}
+.identity{position:sticky;top:0;height:100vh;padding:84px 0 56px;display:flex;flex-direction:column;justify-content:space-between}
+.home-link{border:0;background:none;color:var(--accent-dark);font:11px Consolas,monospace;padding:0;cursor:pointer;margin-bottom:24px}
+.identity h1{font-size:56px;line-height:1.1;margin:0 0 16px;font-weight:740}
+.identity h2{font-size:21px;line-height:1.4;margin:0 0 16px;font-weight:600}
+.tagline{color:var(--muted);line-height:1.7;font-size:14px;max-width:310px;margin:0}
+.identity nav{display:flex;flex-direction:column;align-items:flex-start;gap:12px;margin-top:74px}
+.identity nav button{display:flex;align-items:center;gap:15px;border:0;background:none;color:#a59689;cursor:pointer;padding:8px 0;font:700 11px Consolas,monospace;letter-spacing:1px}
+.nav-rule{display:block;width:32px;height:1px;background:#c4b5a7;transition:width .2s,background .2s}
+.identity nav button:hover,.identity nav button.active{color:var(--text)}
+.identity nav button:hover .nav-rule,.identity nav button.active .nav-rule{width:64px;background:var(--accent)}
+.social-links{display:flex;gap:20px;flex-wrap:wrap}
+.social-links a{color:#75695f;text-decoration:none;font:12px Consolas,monospace}
+.social-links a:hover,.text-link:hover,footer a:hover{color:var(--accent)}
+.identity-footer p{font-size:11px;color:#97897d;margin:16px 0 0}
+main{min-width:0;padding:95px 0 80px}
+.content-section{scroll-margin-top:90px;margin-bottom:100px}
+.section-label{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.about>p{font-size:15px;color:var(--muted);line-height:1.9;margin:0 0 20px}
+.about>p:first-of-type{color:#4b423b}
+.skill-list{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:34px}
+.skill-list h3{font-size:12px;margin:0 0 10px;color:#453a32}
+.skill-list ul{list-style:none;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:7px}
+.skill-list li,.tags li{font-size:11px;line-height:1.3;background:#f0ddd2;color:var(--accent-dark);padding:6px 10px;border-radius:18px}
+.list-row{position:relative;display:grid;grid-template-columns:145px minmax(0,1fr);gap:20px;padding:22px 18px;margin:0 -18px 10px;border-radius:6px;transition:background .2s}
+.list-row:hover{background:rgba(217,119,87,.055)}
+.list-row time{font:11px Consolas,monospace;color:#9a897b;padding-top:5px}
+.list-row h3{font-size:16px;line-height:1.45;margin:0 0 9px}
+.list-row p{font-size:13px;line-height:1.8;color:var(--muted);margin:0}
+.tags{list-style:none;padding:0;margin:17px 0 0;display:flex;flex-wrap:wrap;gap:8px}
+.text-link{display:inline-block;color:#584940;text-decoration:none;border-bottom:1px solid var(--accent);padding-bottom:5px;font-size:13px;font-weight:600;margin:24px 0 0 0}
+.text-link span{color:var(--accent)}
+.project-row{grid-template-columns:135px minmax(0,1fr);gap:22px;margin-bottom:22px}
+.project-thumb{width:135px;height:90px;background:#ead8ca;border:1px solid #d7b9a7;padding:10px;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden}
+.project-thumb>span{font:8px Consolas,monospace;color:var(--accent-dark)}
+.thumb-flow{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+.thumb-flow b{font:8px Consolas,monospace;color:#5c473b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.project-body h3{margin-top:3px}
+.project-body time{display:block;margin-bottom:6px}
+.project-body details{margin-top:13px}
+.project-body summary{width:max-content;color:#8b5b49;font-size:12px;cursor:pointer}
+.project-body summary:hover{color:var(--accent)}
+.points{color:var(--muted);font-size:12px;line-height:1.7;padding-left:18px;margin:10px 0 0}
+.points li{margin:6px 0}
+.interest-row{grid-template-columns:135px minmax(0,1fr);gap:22px}
+.interest-row img{width:135px;height:90px;object-fit:cover;border-radius:3px}
+.history-mark{width:135px;height:90px;display:grid;place-items:center;background:#ead8ca;color:#8b5b49;font-size:38px;font-family:serif}
+footer{border-top:1px solid var(--line);padding:30px 0;font-size:11px;line-height:1.7;color:#8d7e72}
+footer p{margin:0 0 8px}footer a{color:#9b5947;text-decoration:none}
+@media(max-width:950px){
+  .layout{grid-template-columns:1fr;gap:0;max-width:700px;padding:0 32px}
+  .identity{position:static;height:auto;min-height:0;padding:78px 0 28px}
+  .identity nav{display:none}.identity-footer{margin-top:34px}
+  main{padding:44px 0 60px}
+  .content-section{scroll-margin-top:24px;margin-bottom:85px}
+  .section-label{position:sticky;top:0;z-index:3;width:auto;height:auto;margin:0 0 28px;padding:16px 0;overflow:visible;clip:auto;white-space:normal;background:var(--bg);color:var(--text);font:700 12px Consolas,monospace;letter-spacing:1px}
 }
-
-.layout {
-  display: flex;
-  width: 100%;
-  height: 100%;
+@media(max-width:540px){
+  .layout{padding:0 22px}.identity{padding-top:60px}.identity h1{font-size:45px}.identity h2{font-size:18px}
+  .social-links{gap:14px}.skill-list{grid-template-columns:1fr 1fr;gap:22px 14px}
+  .list-row,.project-row,.interest-row{grid-template-columns:1fr;gap:12px;padding:18px 8px;margin-inline:-8px}
+  .education-row{gap:7px}.project-thumb,.interest-row img,.history-mark{width:155px;height:100px}
+  .project-body time{padding-top:0}.content-section{margin-bottom:65px}
 }
-
-/* ── Sidebar ── */
-.sidebar {
-  width: 260px;
-  flex-shrink: 0;
-  height: 100vh;
-  display: flex;
-  flex-direction: column;
-  padding: 52px 32px 36px;
-  border-right: 1px solid rgba(0, 0, 0, 0.08);
-  background: #efece4;
-}
-
-.sb-top { margin-bottom: 44px; }
-
-.avatar {
-  width: 68px;
-  height: 68px;
-  border-radius: 12px;
-  background: linear-gradient(135deg, #d4622d 0%, #b84a1e 100%);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 28px;
-  font-weight: 700;
-  color: #fff;
-  margin-bottom: 18px;
-}
-
-.name {
-  font-size: 20px;
-  font-weight: 700;
-  color: #1c1a18;
-  letter-spacing: 3px;
-  margin-bottom: 6px;
-}
-
-.role {
-  font-size: 12px;
-  color: #d4622d;
-  letter-spacing: 1px;
-  margin-bottom: 3px;
-}
-
-.school {
-  font-size: 11px;
-  color: #8a8070;
-  letter-spacing: 0.5px;
-}
-
-/* ── Nav ── */
-.side-nav {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  flex: 1;
-}
-
-.nav-item {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 11px 0;
-  background: none;
-  border: none;
-  cursor: pointer;
-  color: #8a8070;
-  font-size: 12px;
-  letter-spacing: 1.5px;
-  text-align: left;
-  transition: color 0.2s;
-}
-
-.nav-item:hover { color: #1c1a18; }
-.nav-item.active { color: #d4622d; }
-
-.nav-num {
-  font-family: 'JetBrains Mono', 'Consolas', monospace;
-  font-size: 10px;
-  min-width: 22px;
-  opacity: 0.55;
-}
-.nav-item.active .nav-num { opacity: 1; }
-
-.nav-label { flex: 1; }
-
-.nav-bar {
-  height: 1px;
-  width: 0;
-  background: currentColor;
-  opacity: 0;
-  transition: width 0.35s ease, opacity 0.2s;
-}
-.nav-item.active .nav-bar { width: 36px; opacity: 0.5; }
-.nav-item:hover .nav-bar  { width: 20px; opacity: 0.25; }
-
-/* ── Sidebar bottom ── */
-.sb-bottom {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  border-top: 1px solid rgba(0, 0, 0, 0.08);
-  padding-top: 20px;
-}
-
-.cl {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 11px;
-  color: #8a8070;
-  text-decoration: none;
-  transition: color 0.2s;
-  letter-spacing: 0.3px;
-}
-.cl:hover { color: #d4622d; }
-
-/* ── Content ── */
-.content {
-  flex: 1;
-  height: 100vh;
-  overflow-y: auto;
-  padding: 80px 72px 120px;
-  scrollbar-width: thin;
-  scrollbar-color: rgba(0, 0, 0, 0.12) transparent;
-}
-
-/* ── Section ── */
-.sec {
-  margin-bottom: 96px;
-  scroll-margin-top: 80px;
-}
-
-.sec-hd {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  margin-bottom: 36px;
-}
-
-.sec-num {
-  font-family: 'JetBrains Mono', 'Consolas', monospace;
-  color: #d4622d;
-  font-size: 13px;
-}
-
-.sec-title {
-  font-size: 18px;
-  font-weight: 600;
-  color: #1c1a18;
-  letter-spacing: 3px;
-  white-space: nowrap;
-}
-
-.sec-rule {
-  flex: 1;
-  height: 1px;
-  background: rgba(0, 0, 0, 0.1);
-  max-width: 200px;
-}
-
-/* ── Bio ── */
-.bio {
-  font-size: 14px;
-  line-height: 1.95;
-  color: #5c5649;
-  max-width: 560px;
-  margin-bottom: 16px;
-}
-
-/* ── Stats ── */
-.stats {
-  display: flex;
-  gap: 44px;
-  margin-top: 36px;
-  padding-top: 28px;
-  border-top: 1px solid rgba(0, 0, 0, 0.08);
-}
-
-.stat { display: flex; flex-direction: column; gap: 5px; }
-
-.stat-val {
-  font-family: 'JetBrains Mono', 'Consolas', monospace;
-  font-size: 40px;
-  font-weight: 700;
-  color: #d4622d;
-  line-height: 1;
-}
-
-.stat-lbl {
-  font-size: 11px;
-  color: #8a8070;
-  letter-spacing: 1.5px;
-}
-
-/* ── Skills ── */
-.skill-groups {
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-}
-
-.sg-cat {
-  font-family: 'JetBrains Mono', 'Consolas', monospace;
-  font-size: 10px;
-  letter-spacing: 2.5px;
-  margin-bottom: 10px;
-  text-transform: uppercase;
-}
-
-.sg-tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-.stag {
-  padding: 4px 12px;
-  border-radius: 4px;
-  font-family: 'JetBrains Mono', 'Consolas', monospace;
-  font-size: 12px;
-  border: 1px solid color-mix(in srgb, var(--c, #d4622d) 35%, transparent);
-  color: var(--c, #d4622d);
-  background: color-mix(in srgb, var(--c, #d4622d) 6%, transparent);
-  transition: all 0.2s ease;
-  cursor: default;
-}
-
-.stag:hover {
-  background: color-mix(in srgb, var(--c, #d4622d) 14%, transparent);
-  border-color: color-mix(in srgb, var(--c, #d4622d) 60%, transparent);
-}
-
-/* ── Terminal cards ── */
-.projects {
-  display: flex;
-  flex-direction: column;
-  gap: 22px;
-}
-
-.tcard {
-  border: 1px solid rgba(0, 0, 0, 0.1);
-  border-radius: 10px;
-  overflow: hidden;
-  background: #fff;
-  transition: border-color 0.25s, box-shadow 0.25s, transform 0.25s;
-}
-.tcard:hover {
-  border-color: rgba(212, 98, 45, 0.3);
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.07);
-  transform: translateY(-2px);
-}
-
-.tcard-hd {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 10px 16px;
-  background: #f7f5f0;
-  border-bottom: 1px solid rgba(0, 0, 0, 0.07);
-}
-
-.dots { display: flex; gap: 5px; }
-.dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; }
-.dr { background: #ef4444; }
-.dy { background: #f59e0b; }
-.dg { background: #22c55e; }
-
-.tfn {
-  font-family: 'JetBrains Mono', 'Consolas', monospace;
-  font-size: 12px;
-  color: #8a8070;
-  flex: 1;
-}
-
-.tperiod {
-  font-family: 'JetBrains Mono', 'Consolas', monospace;
-  font-size: 11px;
-  color: rgba(212, 98, 45, 0.55);
-}
-
-.tcard-bd { padding: 22px 24px; }
-
-.ptitle {
-  font-size: 15px;
-  font-weight: 600;
-  color: #1c1a18;
-  margin-bottom: 10px;
-}
-
-.pdesc {
-  font-size: 13px;
-  color: #5c5649;
-  line-height: 1.8;
-  margin-bottom: 18px;
-}
-
-.pmetrics { display: flex; gap: 32px; margin-bottom: 18px; }
-
-.pm { display: flex; flex-direction: column; gap: 3px; }
-
-.pmv {
-  font-family: 'JetBrains Mono', 'Consolas', monospace;
-  font-size: 28px;
-  font-weight: 700;
-  color: #d4622d;
-  line-height: 1;
-}
-
-.pml { font-size: 11px; color: #8a8070; letter-spacing: 0.5px; }
-
-.ptags { display: flex; flex-wrap: wrap; gap: 6px; }
-
-.ptag {
-  font-family: 'JetBrains Mono', 'Consolas', monospace;
-  padding: 2px 10px;
-  border-radius: 4px;
-  font-size: 11px;
-  border: 1px solid rgba(212, 98, 45, 0.2);
-  color: #d4622d;
-  background: rgba(212, 98, 45, 0.05);
-}
-
-/* ── Education ── */
-.edu-list {
-  display: flex;
-  flex-direction: column;
-  padding-left: 8px;
-}
-
-.edu {
-  position: relative;
-  display: flex;
-  gap: 20px;
-  padding: 0 0 36px 28px;
-  border-left: 1.5px solid var(--ec, #d4622d);
-}
-.edu:last-child { border-left-color: transparent; padding-bottom: 0; }
-
-.edu-dot {
-  position: absolute;
-  left: -5px;
-  top: 4px;
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--ec, #d4622d);
-  box-shadow: 0 0 8px color-mix(in srgb, var(--ec, #d4622d) 40%, transparent);
-  flex-shrink: 0;
-}
-
-.edu-body {}
-
-.edu-school {
-  font-size: 16px;
-  font-weight: 600;
-  color: #1c1a18;
-  margin-bottom: 5px;
-}
-
-.edu-degree {
-  font-size: 13px;
-  color: #5c5649;
-  margin-bottom: 6px;
-}
-
-.edu-period {
-  font-family: 'JetBrains Mono', 'Consolas', monospace;
-  font-size: 11px;
-  color: var(--ec, #d4622d);
-  opacity: 0.7;
-}
+@media(prefers-reduced-motion:reduce){:global(html){scroll-behavior:auto}.list-row,.nav-rule{transition:none}}
 </style>
