@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>InterviewMate 面试助手 · 赵宇博</title>
+  <link rel="stylesheet" href="../assets/paper.css">
+  <script defer src="../assets/paper-scroll.js"></script>
+</head>
+<body>
+  <main class="folio" aria-labelledby="project-title">
+    <div class="cover-stack">
+      <header class="sheet project-cover">
+        <div class="masthead">
+          <a href="../index.html#work"><span aria-hidden="true">←</span> 返回项目与研究</a>
+          <nav aria-label="项目目录">
+            <a href="#market">校招背景</a>
+            <a href="#product">产品介绍</a>
+            <a href="#technology">技术实现</a>
+          </nav>
+        </div>
+        <h1 id="project-title">InterviewMate 面试助手</h1>
+        <p class="role-line">全栈开发 · <time datetime="2026-10">2026.10</time> – <time datetime="2026-11">2026.11</time></p>
+      </header>
+    </div>
+
+    <section id="market" class="paper-section" aria-labelledby="market-heading">
+      <div class="sheet chapter">
+        <header class="chapter-head">
+          <h2 id="market-heading">校招背景</h2>
+          <p>2027 届</p>
+        </header>
+        <div>
+          <p class="market-banner">大连理工大学秋季双选会，7,000 余名学生到场</p>
+          <p class="prose">高校毕业生规模继续扩大，部分雇主却在缩减校招名额。以工行、农行、中行和建行为例，四家银行为 2027 届提供的秋招岗位合计比上一届少了约 7,500 个。</p>
+          <figure class="autumn-hiring-figures">
+            <img src="../assets/autumn-hiring-figures.jpg" width="800" height="454" alt="原图按届别列出秋招岗位数和毕业人数，单位为万。2027 届为 551.5 和 1299，2026 届为 1099.4 和 1270，2025 届为 1032.8 和 1222，2024 届为超千万和 1179。">
+            <figcaption>红框中的岗位数来自人社部“职引未来”秋季专场。551.5 万是 2026 年 11 月中旬的阶段统计，1,099.4 万是 2025 年活动结束后的累计数。</figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <section id="product" class="paper-section" aria-labelledby="value-heading">
+      <div class="sheet chapter">
+        <header class="chapter-head"><h2 id="value-heading">产品与商业价值</h2></header>
+        <div>
+          <p class="product-lead"><strong>面试官提出问题时，候选人就能在桌面上看到参考回答。</strong></p>
+          <p class="prose">比如被追问“洪水样本太少时，你是怎么训练模型的？”，InterviewMate 会转写问题。启用个人资料后，它会从候选人自己的项目文档中检索相关片段，逐步显示回答要点。面试结束后，还可以回听录音，对照问答准备下一轮。</p>
+          <!-- 产品演示视频插在此处 -->
+        </div>
+      </div>
+    </section>
+
+    <section id="technology" class="paper-section" aria-labelledby="tech-heading">
+      <div class="sheet chapter">
+        <header class="chapter-head"><h2 id="tech-heading">技术实现</h2></header>
+        <p class="prose">Electron 采集音频，服务端用 Qwen3-ASR 转写。个人资料解析后写入向量库，通过 pgvector 检索和重排选出相关片段，再生成参考回答。</p>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

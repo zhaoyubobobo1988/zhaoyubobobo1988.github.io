@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>面向洪水预报的数据增强 · 赵宇博</title>
+  <link rel="stylesheet" href="../assets/paper.css">
+  <script defer src="../assets/paper-scroll.js"></script>
+</head>
+<body>
+  <main class="folio flood-study" aria-labelledby="study-title">
+    <div class="cover-stack">
+      <header class="sheet project-cover">
+        <div class="masthead">
+          <a href="../index.html#work"><span aria-hidden="true">←</span> 返回项目与研究</a>
+          <nav aria-label="研究目录">
+            <a href="#inspiration">图像启发</a>
+            <a href="#method">增强方法</a>
+            <a href="#results">验证结果</a>
+            <a href="#next">下一步实验</a>
+          </nav>
+        </div>
+        <h1 id="study-title">面向洪水预报的数据增强</h1>
+        <p class="role-line">水文与机器学习研究</p>
+        <p class="prose">在我研究的东北地区八个水库流域中，东风水库流域只有一场实测洪水可用于训练。如果这场雨早几个小时停，或是每个时段都下得更大，洪峰会怎样变化？我想知道，用这些情景训练模型，能否改善它对其他真实洪水的模拟。</p>
+        <p class="study-paper-title" lang="en">Hydrological Process-Guided Data Augmentation for Flood Forecasting with Limited Observed Events</p>
+      </header>
+    </div>
+
+    <section id="inspiration" class="paper-section" aria-labelledby="inspiration-title">
+      <div class="sheet chapter">
+        <header class="chapter-head"><h2 id="inspiration-title">图像给我的启发</h2></header>
+        <div>
+          <p class="prose">SimCLR 对同一张照片做随机裁剪、缩放和颜色扰动。换了取景范围或亮度，画面里还是同一只狗。我从中借鉴了两个操作，把裁剪对应到降雨的持续时间，把亮度变化对应到雨量的强弱。降雨一旦改变，就得为它重新计算河流的流量。</p>
+          <figure class="study-figure">
+            <a href="../assets/simclr-2020-image-augmentation.png" aria-label="查看 SimCLR 图像增强示例原图">
+              <img src="../assets/simclr-2020-image-augmentation.png" width="2420" height="1068" alt="同一张狗的原始照片和多种变换后的版本，包括裁剪缩放、翻转、灰度和颜色扰动。" loading="lazy">
+            </a>
+            <figcaption>图 (b) 展示裁剪与缩放，图 (e) 展示颜色扰动。原始照片由 Von.grzanka 拍摄（CC BY）。<a href="https://proceedings.mlr.press/v119/chen20j/chen20j.pdf#page=4">SimCLR，ICML 2020，图 4</a></figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <section id="method" class="paper-section" aria-labelledby="method-title">
+      <div class="sheet method-sheet">
+        <h2 id="method-title">增强方法</h2>
+        <figure class="method-figure">
+          <div class="method-flow">
+            <div class="method-source">
+              <h3>原始样本</h3>
+              <div class="method-samples">
+                <div class="source-photo">
+                  <span class="method-photo" role="img" aria-label="草地上的狗，未裁剪的原图"></span>
+                  <span>原始照片</span>
+                </div>
+                <div>
+                  <a class="flood-panel" href="../assets/flood-stages/a-original.png" aria-label="放大原始场次洪水图">
+                    <img src="../assets/flood-stages/a-original.png" width="756" height="392" alt="原始降雨与径流过程，蓝色雨柱集中在洪峰之前和附近。" loading="lazy">
+                  </a>
+                  <p>原始场次洪水</p>
+                </div>
+              </div>
+            </div>
+
+            <ol class="method-route image-route" aria-label="图像增强流程">
+              <li>
+                <span class="method-photo crop-window" role="img" aria-label="在原始照片中框出要保留的局部"></span>
+                <div><h3>裁剪图像</h3><p>选取局部区域</p></div>
+              </li>
+              <li>
+                <span class="method-photo resized" role="img" aria-label="裁片放大到输入尺寸，并提高亮度"></span>
+                <div><h3>缩放、调亮</h3><p>还原输入尺寸</p></div>
+              </li>
+              <li><div><h3>图像编码器</h3><p>从增强图像中提取特征</p></div></li>
+            </ol>
+
+            <ol class="method-route rain-route" aria-label="降雨分段重排方案示意">
+              <li>
+                <div class="rain-pair">
+                  <a class="flood-panel" href="../assets/flood-stages/b-segmented.png" aria-label="放大降雨分段剪裁图">
+                    <img src="../assets/flood-stages/b-segmented.png" width="756" height="392" alt="虚线将原降雨分为 A、B、C、D 四段。" loading="lazy">
+                    <span>A B C D</span>
+                  </a>
+                  <span class="rain-pair-arrow" aria-hidden="true">→</span>
+                  <a class="flood-panel" href="../assets/flood-stages/c-reordered.png" aria-label="放大雨段重组图">
+                    <img src="../assets/flood-stages/c-reordered.png" width="756" height="392" alt="四个雨段按 C、A、D、B 排列，形成新的降雨序列。" loading="lazy">
+                    <span>C A D B</span>
+                  </a>
+                </div>
+                <div><h3>分段与重组</h3><p>先切成四段，再调整雨序</p></div>
+              </li>
+              <li>
+                <a class="flood-panel" href="../assets/flood-stages/d-scaled-runoff.png" aria-label="放大雨量缩放与径流模拟图">
+                  <img src="../assets/flood-stages/d-scaled-runoff.png" width="756" height="392" alt="缩放后的蓝色降雨柱与模型重新计算的红色径流曲线。" loading="lazy">
+                </a>
+                <div><h3>雨量缩放</h3><p>各时段雨量 × 1.35</p></div>
+              </li>
+              <li>
+                <div><h3>径流模拟</h3><p>用增强降雨模拟流量</p></div>
+              </li>
+            </ol>
+          </div>
+          <figcaption>水文分支用四幅子图展示雨段重排的设想。蓝柱是降雨，红线是模拟径流。点击子图可看原尺寸。</figcaption>
+        </figure>
+        <p class="method-paper"><strong>论文验证采用保序截取。</strong>保留原有雨序和无雨间隔，逐步截短并缩放雨量。新安江模型（XAJ）使用固定的流域参数和由实测流量估计的三层初始土壤含水量，生成配对径流。增强样本与实测洪水一起训练 LSTM。</p>
+      </div>
+    </section>
+
+    <section id="results" class="paper-section" aria-labelledby="results-title">
+      <div class="sheet chapter">
+        <header class="chapter-head"><h2 id="results-title">验证结果</h2></header>
+        <div>
+          <p class="prose">在八个流域分别训练 LSTM。基线组只用 88 场实测训练洪水，增强组从这些事件生成了 16,912 个情景。两组训练更新次数相同，都用 2017 至 2024 年的同一批 47 场实测洪水评价。</p>
+          <table class="study-results">
+            <caption>单流域训练，增强组使用全部合格的源事件</caption>
+            <thead><tr><th scope="col">指标</th><th scope="col">仅用实测</th><th scope="col">实测＋增强</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">流量过程拟合度（NSE）中位数</th><td>0.3757</td><td>0.5475</td></tr>
+              <tr><th scope="row">洪峰绝对相对偏差中位数</th><td>31.84%</td><td>29.12%</td></tr>
+              <tr><th scope="row">洪量绝对相对偏差中位数</th><td>32.03%</td><td>26.44%</td></tr>
+              <tr><th scope="row">流量过程拟合度（NSE）均值</th><td>−0.3357</td><td>−0.4412</td></tr>
+            </tbody>
+          </table>
+          <p class="prose">NSE 越接近 1，模拟流量与观测的吻合程度越高。<strong>29 场洪水的 NSE 提高，18 场下降。</strong>部分场次退化幅度较大，拉低了均值。这 47 场洪水也参与了训练检查点的选择，结果反映的是历史降雨驱动下的验证集表现。</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="next" class="paper-section" aria-labelledby="next-title">
+      <div class="sheet chapter">
+        <header class="chapter-head"><h2 id="next-title">下一步实验</h2></header>
+        <div>
+          <p class="prose"><strong>如果总雨量相同，只改变强降雨出现的先后顺序，模型会学到更多有用的洪水过程吗？</strong></p>
+          <figure class="study-figure">
+            <a href="../assets/flood-rainfall-segmentation-shuffling-scaling.png" aria-label="查看雨段随机重排方案原图">
+              <img src="../assets/flood-rainfall-segmentation-shuffling-scaling.png" width="1673" height="940" alt="构想示意图。原降雨被切为 A、B、C、D 四段，重排为 C、A、D、B，再缩放雨量并模拟径流。" loading="lazy">
+            </a>
+            <figcaption>待比较的雨段重排方案。蓝柱表示降雨，红线表示模拟径流。</figcaption>
+          </figure>
+          <p class="prose">可以用同一场源雨构造两组样本。一组保持原雨序，另一组打乱相同的雨段。两组使用相同的雨量系数、初始土壤状态、样本数和训练预算，分别重新计算径流。再用一批未参与选模型的实测洪水，逐场比较洪峰大小、洪量和峰值出现时间。</p>
+        </div>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

@@ -1,12 +1,295 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="zh-CN">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>赵宇博 · 个人主页</title>
-  </head>
-  <body>
-    <div id="app"></div>
-    <script type="module" src="/src/main.ts"></script>
-  </body>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>赵宇博 · 个人简历</title>
+  <link rel="stylesheet" href="./assets/paper.css">
+  <script defer src="./assets/paper-scroll.js"></script>
+  <style>
+    .cover {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(200px, 285px);
+      gap: clamp(24px, 6vw, 88px);
+      align-items: center;
+      padding: clamp(38px, 4vw, 60px) clamp(0px, 1vw, 14px) 12px;
+    }
+    h1 {
+      margin: 0;
+      font: 600 clamp(64px, 7.7vw, 104px)/1.2 var(--serif);
+      letter-spacing: .035em;
+    }
+    .role {
+      margin: 18px 0 0;
+      font: 500 clamp(20px, 2.1vw, 28px)/1.6 var(--serif);
+    }
+    mark {
+      color: inherit;
+      background: linear-gradient(transparent 66%, #f0da86 66%, #f0da86 92%, transparent 92%);
+    }
+    .intro {
+      margin: 20px 0 0;
+      max-width: 34em;
+      color: #484239;
+      font-size: clamp(16px, 1.35vw, 18px);
+      line-height: 1.9;
+    }
+    .details {
+      display: grid;
+      grid-template-columns: auto auto auto auto auto;
+      justify-content: space-between;
+      gap: 16px 20px;
+      margin: 28px 0 0;
+      padding: 21px 0;
+      border-block: 1px solid var(--line);
+    }
+    .details dt { margin-bottom: 6px; color: var(--muted); font-size: 13px; }
+    .details dd { margin: 0; font-size: 15px; line-height: 1.5; overflow-wrap: anywhere; }
+    .details a { color: inherit; text-decoration: underline; text-decoration-color: #bdb4a3; text-underline-offset: 4px; }
+    .details a:hover, .details a:focus-visible { color: var(--pencil); }
+    .chapter h3 { margin: 0; font: 600 clamp(23px, 2.3vw, 32px)/1.4 var(--serif); }
+    .contributions { margin: 18px 0 0; padding: 16px 0 0 1.2em; border-top: 1px dotted var(--line); }
+    .contributions li { padding: 3px 0; line-height: 1.75; }
+    .contributions li::marker { color: var(--pencil); }
+    .works { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px; }
+    .work { display: flex; flex-direction: column; color: inherit; text-decoration: none; }
+    .work h3 { font-size: clamp(21px, 2vw, 26px); }
+    .work:is(:hover, :focus-visible) h3 { color: var(--pencil); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .2em; }
+    .work .role-line { margin-bottom: 0; }
+    .work .prose { margin: 12px 0 16px; font-size: 15px; }
+    .work-action {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      margin-top: auto;
+      padding-top: 10px;
+      border-top: 1px dotted var(--line);
+      color: var(--pencil);
+      font-size: 14px;
+    }
+    .flow {
+      --flow-ink: #774331;
+      margin: 0 0 20px;
+      padding: 20px clamp(14px, 2.1vw, 30px);
+      list-style: none;
+      background: #f1e9de;
+      color: var(--flow-ink);
+    }
+    .flow.water { --flow-ink: #32615d; background: #e6eeea; }
+    .flow li { display: flex; align-items: center; position: relative; padding-left: 24px; font-size: 15px; line-height: 1.95; }
+    .flow li::before { content: ""; position: absolute; left: 0; width: 7px; height: 7px; border: 1px solid var(--flow-ink); border-radius: 50%; }
+    .flow li:not(:last-child)::after { content: ""; position: absolute; left: 4px; top: calc(50% + 5px); height: calc(100% - 10px); border-left: 1px solid currentColor; }
+    .qualifications h2 {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      margin: 0 0 clamp(20px, 2.4vw, 32px);
+      font: 600 clamp(27px, 3vw, 36px)/1.3 var(--serif);
+    }
+    .qualifications h2::after { content: ""; flex: 1; border-top: 1px solid var(--line); }
+    .education {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 28px clamp(24px, 3vw, 40px);
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+    .campus-photo {
+      display: block;
+      width: 100%;
+      height: auto;
+      aspect-ratio: 7 / 2;
+      object-fit: cover;
+      opacity: .83;
+      filter: saturate(.78);
+      mask-image: linear-gradient(#000 48%, transparent);
+    }
+    .school-heading { display: flex; align-items: baseline; flex-wrap: wrap; gap: 3px 14px; margin: 6px 0 4px; }
+    .school-heading h3 { margin: 0; font: 600 clamp(23px, 2.3vw, 29px)/1.4 var(--serif); }
+    .degree { margin: 0; color: var(--pencil); font-size: 14px; line-height: 1.6; }
+    .period { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.6; font-variant-numeric: tabular-nums; }
+    .study-focus { margin: 15px 0 0; color: #484239; font-size: 15px; line-height: 1.8; }
+    .study-focus strong { display: block; margin-bottom: 3px; color: var(--ink); font-size: 13px; }
+    .courses span, .skills dd span { display: inline-block; }
+    .skills { margin-top: clamp(24px, 3vw, 40px); padding-top: 18px; border-top: 1px solid var(--line); }
+    .skills h3 { margin: 0 0 14px; font: 600 22px/1.4 var(--serif); }
+    .skills dl { display: grid; grid-template-columns: .7fr 1.2fr 1.1fr; gap: clamp(14px, 2vw, 26px); margin: 0; }
+    .skills dl > div + div { padding-left: clamp(14px, 2vw, 26px); border-left: 1px solid var(--line); }
+    .skills dt { margin: 0 0 5px; color: var(--pencil); font-size: 14px; font-weight: 600; }
+    .skills dd { margin: 0; color: #484239; font-size: 15px; line-height: 1.8; }
+    .contact { border-top: 1px dashed #ac9f8c; padding: 30px 0 8px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 14px 24px; }
+    .contact-address { color: var(--pencil); font: 500 clamp(18px, 2vw, 24px)/1.5 var(--serif); text-underline-offset: 4px; overflow-wrap: anywhere; }
+    .return-link { margin-left: auto; font-size: 14px; }
+    .photo {
+      position: relative;
+      width: 100%;
+      margin: 0;
+      padding: 11px;
+      transform: rotate(2deg);
+      background: #fff;
+      box-shadow: 0 9px 16px -7px #50452b55, 0 1px 3px #564a321c;
+    }
+    .photo img {
+      display: block;
+      width: 100%;
+      aspect-ratio: 4 / 5;
+      object-fit: cover;
+      object-position: 47% 50%;
+    }
+    .clip {
+      position: absolute;
+      top: -19px;
+      left: 27px;
+      width: 16px;
+      height: 48px;
+      border: 2px solid #79786f;
+      border-radius: 9px;
+      transform: rotate(18deg);
+      box-shadow: inset 1px 0 0 #fff9, 1px 1px 1px #443c2b33;
+    }
+    .clip::after {
+      content: "";
+      position: absolute;
+      inset: 4px 2px 6px 3px;
+      border: 1.5px solid #89887e;
+      border-top: 0;
+      border-radius: 0 0 5px 5px;
+    }
+    @media (max-width: 700px) {
+      .cover { grid-template-columns: 1fr; gap: 38px; padding: 28px 0 6px; }
+      h1 { font-size: clamp(54px, 13vw, 76px); }
+      .role { margin-top: 9px; }
+      .intro { margin-top: 15px; }
+      .photo { justify-self: center; width: min(84%, 250px); }
+      .details { grid-template-columns: repeat(auto-fit, minmax(min(100%, 145px), 1fr)); }
+      .works { grid-template-columns: 1fr; gap: 30px; }
+      .education, .skills dl { grid-template-columns: minmax(0, 1fr); }
+      .skills dl { gap: 0; }
+      .skills dl > div { display: grid; grid-template-columns: 5em minmax(0, 1fr); align-items: baseline; gap: 8px; padding: 9px 0; }
+      .skills dl > div + div { padding-left: 0; border-left: 0; border-top: 1px dotted var(--line); }
+      .contact { align-items: flex-start; flex-direction: column; }
+      .return-link { margin-left: 0; }
+    }
+  </style>
+</head>
+<body>
+  <main class="folio" id="top" aria-labelledby="name">
+    <div class="cover-stack">
+      <article class="sheet">
+        <header class="masthead">
+          <span>个人简历</span>
+          <nav aria-label="简历目录">
+            <a href="#experience">实习经历</a>
+            <a href="#work">项目与研究</a>
+            <a href="#qualifications">教育与技能</a>
+            <a href="#contact">联系</a>
+          </nav>
+        </header>
+        <div class="cover">
+          <div>
+            <h1 id="name">赵宇博</h1>
+            <p class="role"><mark>软件工程师</mark></p>
+            <p class="intro">您好！我是宇博，目前我在大连理工大学攻读计算机技术硕士，做计算机与水文的交叉研究。研究方向是如何提升在缺少数据流域的洪水预报性能。</p>
+          </div>
+          <figure class="photo">
+            <img src="./assets/portrait.jpg" alt="赵宇博在海边的照片" fetchpriority="high">
+            <span class="clip" aria-hidden="true"></span>
+          </figure>
+        </div>
+        <dl class="details" aria-label="个人信息与联系方式">
+          <div><dt>家庭所在地</dt><dd>陕西省渭南市</dd></div>
+          <div><dt>性别</dt><dd>男</dd></div>
+          <div><dt>手机</dt><dd><a href="tel:+8618992361210">18992361210</a></dd></div>
+          <div><dt>邮箱</dt><dd><a href="mailto:2360828996@qq.com">2360828996@qq.com</a></dd></div>
+          <div><dt>微信号</dt><dd>zyb18992361210</dd></div>
+        </dl>
+      </article>
+    </div>
+
+    <section id="experience" class="paper-section" aria-labelledby="experience-title">
+      <div class="sheet chapter">
+        <header class="chapter-head">
+          <h2 id="experience-title">实习经历</h2>
+          <p><time datetime="2026-06">2026.06</time> – <time datetime="2026-09">2026.09</time></p>
+        </header>
+        <div>
+          <h3>知汛智能水文预报</h3>
+          <p class="role-line">全栈开发</p>
+          <p class="prose">过去，业务人员为看一次流量预报，需要自己整理降雨数据、组装模型输入并运行模型。实习期间，我们把这套流程接入飞书，让他们发一条消息就能查询预报。</p>
+          <ul class="contributions">
+            <li>对接 GFS、MSWEP 和松辽数据库，按流域和起报时间生成模型需要的降雨序列。</li>
+            <li>将 LSTM 预报计算和结果查询封装为 MCP 工具，供飞书中的智能助手调用并展示径流结果。</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section id="work" class="paper-section" aria-labelledby="work-title">
+      <div class="sheet chapter">
+        <header class="chapter-head"><h2 id="work-title">项目与研究</h2></header>
+        <div class="works">
+          <a class="work" href="./works/interviewmate.html" aria-labelledby="interviewmate-title">
+            <ol class="flow" aria-label="面试助手的处理流程">
+              <li>转写面试问题</li><li>检索个人资料</li><li>生成回答建议</li>
+            </ol>
+            <h3 id="interviewmate-title">InterviewMate 面试助手</h3>
+            <p class="role-line">全栈开发 · <time datetime="2026-10">2026.10</time> – <time datetime="2026-11">2026.11</time></p>
+            <p class="prose">学生可以实时查看转写的面试问题，结合自己的项目经历获取回答建议，并在面试后回看记录。</p>
+            <span class="work-action">查看项目<span aria-hidden="true">→</span></span>
+          </a>
+          <a class="work" href="./works/flood-forecast.html" aria-labelledby="flood-forecast-title">
+            <ol class="flow water" aria-label="洪水预报研究方法">
+              <li>整理实测洪水场次</li><li>用水文模型扩充样本</li><li>比较 LSTM 预报结果</li>
+            </ol>
+            <h3 id="flood-forecast-title">面向洪水预报的数据增强</h3>
+            <p class="role-line">水文与机器学习研究</p>
+            <p class="prose">当流域只有少量实测洪水记录时，扩充训练样本能否改善预报？研究比较了数据增强前后，模型对洪峰流量和整场洪水总量的预报表现。</p>
+            <span class="work-action">查看研究<span aria-hidden="true">→</span></span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <section id="qualifications" class="paper-section" aria-labelledby="qualifications-title">
+      <div class="sheet qualifications">
+        <h2 id="qualifications-title">教育与技能</h2>
+        <ul class="education" aria-label="教育背景">
+          <li>
+            <img class="campus-photo" src="https://dangan.dlut.edu.cn/virtual_attach_file.vsb?afc=vUz968UmAVL4NZL_NlsMm7sU8V2MNLFDn7CPoz9DLm9iL7C0gihFp2hmCIa0okyaUSh7LkhVLzQkL4WVM4G8MRvYUllYo7V2Um9YM7MfLzQFMRAfU4UiUmWFLznfUN7Jqjfjo4OeoDnApt6ApThJQ5v0qIbtpYyPLR-ig47aMzUJqd9nx&amp;oid=1721635309&amp;tid=1025&amp;nid=1054&amp;e=.jpg" alt="" width="1024" height="359" loading="lazy" decoding="async">
+            <div class="school-heading">
+              <h3>大连理工大学</h3>
+              <p class="degree">计算机技术 · 硕士在读</p>
+            </div>
+            <p class="period"><time datetime="2024-09">2024.09</time> – <time datetime="2027-07">2027.07</time></p>
+            <p class="study-focus"><strong>研究方向</strong>计算机与水文交叉。针对实测洪水场次有限的流域，研究如何用水文模型扩充训练样本，改善洪水预报。</p>
+          </li>
+          <li>
+            <img class="campus-photo" src="https://www.xatu.edu.cn/__local/A/47/48/7416C56ADD9FAFC088B85C6E815_DE2DC438_6BB38.jpg" alt="" width="2048" height="1152" loading="lazy" decoding="async">
+            <div class="school-heading">
+              <h3>西安工业大学</h3>
+              <p class="degree">软件工程 · 本科</p>
+            </div>
+            <p class="period"><time datetime="2019-09">2019.09</time> – <time datetime="2023-07">2023.07</time></p>
+            <p class="study-focus courses"><strong>核心课程</strong><span>数据结构、</span><span>计算机组成原理、</span><span>操作系统、</span><span>计算机网络。</span></p>
+          </li>
+        </ul>
+        <section class="skills" aria-labelledby="skills-title">
+          <h3 id="skills-title">专业技能</h3>
+          <dl>
+            <div><dt>后端开发</dt><dd><span>Python、</span><span>FastAPI、</span><span>Django</span></dd></div>
+            <div><dt>模型与应用</dt><dd><span>LSTM 时序预报、</span><span>RAG 知识库、</span><span>MCP 工具集成</span></dd></div>
+            <div><dt>数据与部署</dt><dd><span>PostgreSQL、</span><span>MySQL、</span><span>Docker、</span><span>Nginx</span></dd></div>
+          </dl>
+        </section>
+      </div>
+    </section>
+
+    <footer id="contact" class="contact">
+      <h2>联系我</h2>
+      <a class="contact-address" href="mailto:2360828996@qq.com">2360828996@qq.com</a>
+      <a class="return-link" href="#top">回到封面 ↑</a>
+    </footer>
+  </main>
+</body>
 </html>
